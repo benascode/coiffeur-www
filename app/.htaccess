@@ -1,0 +1,36 @@
+# ============================================================
+# SCHNITT & SEELE (demo) – Apache configuration (Hostpoint)
+# Security headers and caching. The HTTP -> HTTPS redirect is done by
+# Hostpoint (Control Panel), not here.
+# ============================================================
+
+Options -Indexes
+
+<IfModule mod_headers.c>
+  # Inline <style> blocks and style attributes are still used, hence 'unsafe-inline' for styles only.
+  # The Google Maps embed on the start page is the only third-party frame.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://www.google.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # Demo site: keep it out of search engines.
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+
+# Fonts never change under the same name. HTML, CSS and JS have no
+# versioned file names, so browsers revalidate them on every visit.
+<IfModule mod_headers.c>
+  <FilesMatch "\.woff2$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(html|css|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+AddType font/woff2 .woff2
+AddType image/webp .webp
+AddType video/webm .webm
+AddType video/mp4 .mp4

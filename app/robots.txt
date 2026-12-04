@@ -1,0 +1,4 @@
+# Demo site: crawling is allowed so search engines see the noindex
+# header (X-Robots-Tag in .htaccess) and drop the pages.
+User-agent: *
+Allow: /

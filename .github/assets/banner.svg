@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">benascode/coiffeur-www</title>
+  <desc id="desc">Demo website of a fictional hair salon: HTML, CSS and JavaScript in four languages, a PHP booking form, checked in CI and deployed to the hosting with a Go CLI</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7b98b5"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="300" rx="16" fill="url(#bg)"/>
+
+  <!-- site -> CI -> hosting -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">
+    <g stroke-width="2.5" fill="#0f172a">
+      <rect x="40" y="110" width="130" height="80" rx="10" stroke="#a3bbd0"/>
+      <rect x="220" y="110" width="130" height="80" rx="10" stroke="#34d399"/>
+      <rect x="400" y="110" width="150" height="80" rx="10" stroke="#7b98b5"/>
+    </g>
+    <g stroke="#7b98b5" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+      <path d="M170 150 H214"/>
+      <path d="M350 150 H394"/>
+    </g>
+    <g font-size="17" fill="#e2e8f0">
+      <text x="105" y="146">HTML/CSS/JS</text>
+      <text x="285" y="146">CI</text>
+      <text x="475" y="146">Hosting</text>
+    </g>
+    <g font-size="13" fill="#94a3b8">
+      <text x="105" y="170">DE · EN · FR · IT</text>
+      <text x="285" y="170">lint · php · go</text>
+      <text x="475" y="170">sitectl · rsync</text>
+    </g>
+  </g>
+
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <text x="620" y="135" font-size="40" font-weight="700" fill="#f8fafc">benascode/coiffeur-www</text>
+    <text x="620" y="178" font-size="20" fill="#a3bbd0">Demo website of a fictional hair salon</text>
+    <text x="620" y="208" font-size="16" fill="#94a3b8">static · multilingual · booking form · self-hosted fonts</text>
+  </g>
+</svg>

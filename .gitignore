@@ -1,0 +1,15 @@
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Lint tooling (lint/)
+node_modules/
+
+# Go build output
+/go/sitectl
+/go/dist/
+
+# Contact form configuration (holds the SMTP password; lives on the server only)
+coiffeur-contact.json
+private/

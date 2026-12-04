@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Exklusiver Coiffeursalon in der Zürcher Altstadt. Präzision trifft Seele.">
+  <meta name="theme-color" content="#0a192f">
+
+  <!-- Demo site: keep it out of search engines -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="SCHNITT & SEELE – Coiffeursalon Zürich">
+  <meta property="og:description" content="Ihr Refugium in der Zürcher Altstadt — wo Präzision auf Seele trifft.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_CH">
+
+  <title>SCHNITT &amp; SEELE – Coiffeursalon Zürich</title>
+  <link rel="stylesheet" href="css/fonts.css">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HairSalon",
+    "name": "SCHNITT & SEELE",
+    "description": "Exklusiver Coiffeursalon in der Zürcher Altstadt",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Niederdorfstrasse 42",
+      "postalCode": "8001",
+      "addressLocality": "Zürich",
+      "addressCountry": "CH"
+    },
+    "telephone": "+41441234567",
+    "email": "hello@schnittundseele.ch",
+    "openingHours": ["Tu-Fr 09:00-19:00", "Sa 08:30-17:00"],
+    "url": "https://www.schnittundseele.ch",
+    "priceRange": "CHF"
+  }
+  </script>
+</head>
+
+<body id="top">
+
+<!-- Skip Navigation for screen readers -->
+<a class="skip-link" href="#main-content" data-i18n="skip_nav">Zum Hauptinhalt springen</a>
+
+<!-- ===== NAVIGATION ===== -->
+<nav id="main-nav" role="navigation" aria-label="Hauptnavigation">
+  <a href="#home" class="nav-logo" aria-label="SCHNITT & SEELE – Zur Startseite">
+    SCHNITT<span aria-hidden="true">&amp;</span>SEELE
+  </a>
+
+  <!-- Mobile Hamburger -->
+  <button
+    class="nav-hamburger"
+    id="nav-toggle"
+    aria-controls="nav-menu"
+    aria-expanded="false"
+    aria-label="Menü öffnen"
+  >
+    <span aria-hidden="true"></span>
+    <span aria-hidden="true"></span>
+    <span aria-hidden="true"></span>
+  </button>
+
+  <ul class="nav-links" id="nav-menu" role="list">
+    <li><a href="#philosophy" data-i18n="nav_philosophy">Philosophie</a></li>
+    <li><a href="#team" data-i18n="nav_team">Team</a></li>
+    <li><a href="#services" data-i18n="nav_services">Leistungen</a></li>
+    <li><a href="#products" data-i18n="nav_products">Produkte</a></li>
+    <li><a href="#contact" data-i18n="nav_contact">Kontakt</a></li>
+  </ul>
+
+  <!-- Language Switcher -->
+  <div class="lang-switcher" role="group" aria-label="Sprache wählen">
+    <button class="lang-btn active" data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button>
+    <button class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+    <button class="lang-btn" data-lang="fr" aria-pressed="false" aria-label="Français">FR</button>
+    <button class="lang-btn" data-lang="it" aria-pressed="false" aria-label="Italiano">IT</button>
+  </div>
+
+  <a href="#booking" class="nav-cta" data-i18n="nav_cta">Jetzt buchen</a>
+</nav>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main id="main-content">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="home" aria-labelledby="hero-title">
+    <div class="hero-video-wrap" aria-hidden="true">
+      <video
+        id="hero-video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="assets/img/hero.webp"
+        aria-hidden="true"
+      >
+        <source src="assets/video/hero.webm" type="video/webm">
+        <source src="assets/video/hero.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow" data-i18n="hero_eyebrow">Zürich · Seit 2018</p>
+      <h1 class="hero-title" id="hero-title" data-i18n="hero_title">
+        Haar­kunst<br>die <em>berührt</em>
+      </h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        Ihr Refugium in der Zürcher Altstadt — Wo Präzision auf Seele trifft.
+      </p>
+      <div class="hero-btns">
+        <a href="#booking" class="btn-primary" data-i18n="hero_btn_book">Termin buchen</a>
+        <a href="#services" class="btn-secondary" data-i18n="hero_btn_services">Leistungen</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PHILOSOPHY ===== -->
+  <section class="section-philosophy" id="philosophy" aria-labelledby="philosophy-title">
+    <div class="philosophy-visual">
+      <img
+        src="assets/img/philosophy.webp"
+        alt="Stilvolles Salon-Interieur von Schnitt und Seele"
+        class="philosophy-img-content"
+        loading="lazy"
+        width="800"
+        height="1000"
+      >
+    </div>
+    <div class="philosophy-text">
+      <div class="reveal">
+        <p class="section-label" data-i18n="philosophy_label">Unsere Philosophie</p>
+        <div class="divider" aria-hidden="true"></div>
+        <h2 class="philosophy-title" id="philosophy-title" data-i18n="philosophy_title">
+          Nicht nur ein Schnitt.<br>Eine <em>Verwandlung.</em>
+        </h2>
+        <p class="philosophy-body" data-i18n="philosophy_body">
+          Grossartige Haare entstehen aus echter Verbindung. Jeder Besuch ist ein Dialog zwischen Ihrer Vision und unserem Handwerk.
+        </p>
+        <a href="#team" class="btn-outline" data-i18n="philosophy_cta">Das Team kennenlernen</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TEAM ===== -->
+  <section class="section-team" id="team" aria-labelledby="team-title">
+    <div class="section-header reveal">
+      <p class="section-label" data-i18n="team_label">Die Menschen dahinter</p>
+      <h2 class="section-title" id="team-title" data-i18n="team_title">Unser Team</h2>
+    </div>
+    <div class="team-grid" role="list">
+
+      <article class="team-card reveal" role="listitem">
+        <div class="team-photo-wrapper">
+          <img
+            src="assets/img/mirela-voss.webp"
+            alt="Mirela Voss, Inhaberin und Creative Director"
+            class="team-img"
+            loading="lazy"
+            width="400"
+            height="500"
+          >
+          <div class="team-badge" aria-hidden="true" data-i18n="badge_owner">Inhaberin</div>
+        </div>
+        <div class="team-info">
+          <h3 class="team-name">Mirela Voss</h3>
+          <p class="team-role" data-i18n="team_mirela_role">Creative Director · 18 Jahre Erfahrung</p>
+        </div>
+      </article>
+
+      <article class="team-card reveal reveal-delay-1" role="listitem">
+        <div class="team-photo-wrapper">
+          <img
+            src="assets/img/luca-ferrini.webp"
+            alt="Luca Ferrini, Senior Stylist und Balayage Spezialist"
+            class="team-img"
+            loading="lazy"
+            width="400"
+            height="500"
+          >
+          <div class="team-badge" aria-hidden="true" data-i18n="badge_senior">Senior Stylist</div>
+        </div>
+        <div class="team-info">
+          <h3 class="team-name">Luca Ferrini</h3>
+          <p class="team-role" data-i18n="team_luca_role">Colorist · Balayage Spezialist</p>
+        </div>
+      </article>
+
+      <article class="team-card reveal reveal-delay-2" role="listitem">
+        <div class="team-photo-wrapper">
+          <img
+            src="assets/img/sophie-keller.webp"
+            alt="Sophie Keller, Stylistin für Brautstyling und Extensions"
+            class="team-img"
+            loading="lazy"
+            width="400"
+            height="500"
+          >
+          <div class="team-badge" aria-hidden="true" data-i18n="badge_stylist_f">Stylistin</div>
+        </div>
+        <div class="team-info">
+          <h3 class="team-name">Sophie Keller</h3>
+          <p class="team-role" data-i18n="team_sophie_role">Brautstyling · Extensions</p>
+        </div>
+      </article>
+
+      <article class="team-card reveal reveal-delay-3" role="listitem">
+        <div class="team-photo-wrapper">
+          <img
+            src="assets/img/nils-baumann.webp"
+            alt="Nils Baumann, Stylist für Herrenschnitt und Bartpflege"
+            class="team-img"
+            loading="lazy"
+            width="400"
+            height="500"
+          >
+          <div class="team-badge" aria-hidden="true" data-i18n="badge_stylist_m">Stylist</div>
+        </div>
+        <div class="team-info">
+          <h3 class="team-name">Nils Baumann</h3>
+          <p class="team-role" data-i18n="team_nils_role">Herrenschnitt · Bartpflege</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===== SERVICES ===== -->
+  <section class="section-services" id="services" aria-labelledby="services-title">
+    <div class="section-header reveal">
+      <p class="section-label" data-i18n="services_label">Was wir tun</p>
+      <h2 class="section-title" id="services-title" data-i18n="services_title">Unsere Leistungen</h2>
+    </div>
+    <div class="services-grid" role="list">
+
+      <article class="service-card reveal" role="listitem">
+        <div class="service-icon" aria-hidden="true">✦</div>
+        <h3 class="service-name" data-i18n="service_balayage">Balayage</h3>
+        <p class="service-desc" data-i18n="service_balayage_desc">Individuelle Freihand-Technik für natürliche Sonnenreflexe &amp; sanfte Verläufe.</p>
+        <div class="service-price" data-i18n="service_balayage_price">ab CHF 180</div>
+      </article>
+
+      <article class="service-card reveal reveal-delay-1" role="listitem">
+        <div class="service-icon" aria-hidden="true">◎</div>
+        <h3 class="service-name" data-i18n="service_color">Haarfarbe</h3>
+        <p class="service-desc" data-i18n="service_color_desc">Brillante Farbergebnisse, Glossing oder Ansatzfärben mit höchster Schonung.</p>
+        <div class="service-price" data-i18n="service_color_price">ab CHF 120</div>
+      </article>
+
+      <article class="service-card reveal reveal-delay-2" role="listitem">
+        <div class="service-icon" aria-hidden="true">✂</div>
+        <h3 class="service-name" data-i18n="service_cut">Haarschnitte</h3>
+        <p class="service-desc" data-i18n="service_cut_desc">Damen, Herren &amp; Kinder · Individuelle Beratung · Wash, Cut &amp; Go oder Finish.</p>
+        <div class="service-price" data-i18n="service_cut_price">ab CHF 75</div>
+      </article>
+
+      <article class="service-card reveal" role="listitem">
+        <div class="service-icon" aria-hidden="true">✨</div>
+        <h3 class="service-name" data-i18n="service_styling">Styling</h3>
+        <p class="service-desc" data-i18n="service_styling_desc">Professionelles Blow-out, Locken oder glattes Finish für jeden Anlass.</p>
+        <div class="service-price" data-i18n="service_styling_price">ab CHF 60</div>
+      </article>
+
+      <article class="service-card reveal reveal-delay-1" role="listitem">
+        <div class="service-icon" aria-hidden="true">⟡</div>
+        <h3 class="service-name" data-i18n="service_extensions">Extensions</h3>
+        <p class="service-desc" data-i18n="service_extensions_desc">Haarverdichtung oder Verlängerung mit hochwertigem Echthaar für maximales Volumen.</p>
+        <div class="service-price" data-i18n="service_extensions_price">auf Anfrage</div>
+      </article>
+
+      <article class="service-card reveal reveal-delay-2" role="listitem">
+        <div class="service-icon" aria-hidden="true">♡</div>
+        <h3 class="service-name" data-i18n="service_wedding">Hochzeit</h3>
+        <p class="service-desc" data-i18n="service_wedding_desc">Exklusives Brautstyling inkl. Probetermin – für den schönsten Tag Ihres Lebens.</p>
+        <div class="service-price" data-i18n="service_wedding_price">ab CHF 250</div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===== PRODUCTS ===== -->
+  <section class="section-brands" id="products" aria-labelledby="products-title">
+    <div class="max-w-brands reveal">
+      <p class="section-label" id="products-title" style="text-align:center; margin-bottom:50px;" data-i18n="products_label">Unsere Premium Produkte</p>
+      <div class="brands-container" role="list">
+
+        <a href="https://www.kerastase.ch" target="_blank" rel="noopener noreferrer" class="brand-item" role="listitem" aria-label="Kérastase Paris – externe Website">
+          <span class="brand-logo-text serif-logo">KÉRASTASE</span>
+          <span class="brand-sub">Paris</span>
+        </a>
+
+        <a href="https://www.lorealprofessionnel.ch" target="_blank" rel="noopener noreferrer" class="brand-item" role="listitem" aria-label="L'Oréal Professionnel – externe Website">
+          <span class="brand-logo-text sans-logo">L'ORÉAL</span>
+          <span class="brand-sub">Professionnel</span>
+        </a>
+
+        <a href="https://kevinmurphy.com.au" target="_blank" rel="noopener noreferrer" class="brand-item" role="listitem" aria-label="Kevin.Murphy – externe Website">
+          <span class="brand-logo-text sans-logo tracking-wide">KEVIN.MURPHY</span>
+        </a>
+
+        <a href="https://www.schwarzkopf-professional.com" target="_blank" rel="noopener noreferrer" class="brand-item" role="listitem" aria-label="Schwarzkopf Professional – externe Website">
+          <span class="brand-logo-text sans-logo" style="letter-spacing:0.05em;">Schwarzkopf</span>
+          <span class="brand-sub">Professional</span>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BOOKING ===== -->
+  <section class="section-booking" id="booking" aria-labelledby="booking-title">
+    <div class="booking-inner">
+      <p class="section-label reveal" data-i18n="booking_label">Online Terminbuchung</p>
+      <h2 class="booking-title reveal" id="booking-title" data-i18n="booking_title">
+        Buchen Sie Ihren<br><em>Wunschtermin</em>
+      </h2>
+      <p class="booking-sub reveal" data-i18n="booking_sub">
+        Einfach, schnell und unverbindlich — wählen Sie Ihre Leistung,<br>
+        Ihr Wunschdatum und Ihren bevorzugten Stylisten.
+      </p>
+
+      <!-- Status message for screen readers -->
+      <div id="booking-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+      <form class="booking-form reveal" id="booking-form" action="contact.php" method="post" novalidate aria-labelledby="booking-title">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="service" data-i18n="form_service">Leistung</label>
+            <select id="service" name="service" required aria-required="true">
+              <option value="" data-i18n="form_please_select">Bitte wählen…</option>
+              <option value="damenschnitt" data-i18n="opt_ladies_cut">Damenschnitt</option>
+              <option value="herrenschnitt" data-i18n="opt_mens_cut">Herrenschnitt</option>
+              <option value="kinderschnitt" data-i18n="opt_kids_cut">Kinderschnitt</option>
+              <option value="balayage" data-i18n="opt_balayage">Balayage / Highlights</option>
+              <option value="vollfarbe" data-i18n="opt_fullcolor">Vollfarbe</option>
+              <option value="keratin" data-i18n="opt_keratin">Keratin Treatment</option>
+              <option value="braut" data-i18n="opt_bridal">Brautstyling</option>
+              <option value="extensions" data-i18n="opt_extensions">Extensions</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="stylist" data-i18n="form_stylist">Stylist/in</label>
+            <select id="stylist" name="stylist">
+              <option value="" data-i18n="form_no_pref">Kein Vorzug</option>
+              <option value="mirela">Mirela Voss</option>
+              <option value="luca">Luca Ferrini</option>
+              <option value="sophie">Sophie Keller</option>
+              <option value="nils">Nils Baumann</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="date" data-i18n="form_date">Wunschdatum</label>
+            <input
+              type="date"
+              id="date"
+              name="date"
+              required
+              aria-required="true"
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="time" data-i18n="form_time">Uhrzeit</label>
+            <select id="time" name="time" required aria-required="true">
+              <option value="" data-i18n="form_please_select">Bitte wählen…</option>
+              <option value="09:00">09:00</option>
+              <option value="10:00">10:00</option>
+              <option value="11:00">11:00</option>
+              <option value="14:00">14:00</option>
+              <option value="15:00">15:00</option>
+              <option value="16:00">16:00</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="name" data-i18n="form_name">Vor- &amp; Nachname</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              required
+              aria-required="true"
+              autocomplete="name"
+              maxlength="100"
+              placeholder="Ihr Name"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="phone" data-i18n="form_phone">Telefon / WhatsApp</label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              autocomplete="tel"
+              placeholder="+41 79 000 00 00"
+              maxlength="20"
+              pattern="[\+0-9\s\-\(\)]{7,20}"
+            >
+          </div>
+
+          <div class="form-group full">
+            <label for="email" data-i18n="form_email">E-Mail-Adresse</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              aria-required="true"
+              autocomplete="email"
+              maxlength="254"
+              placeholder="ihre@email.ch"
+            >
+          </div>
+
+          <div class="form-group full">
+            <label for="notes" data-i18n="form_notes">Anmerkungen (optional)</label>
+            <textarea
+              rows="3"
+              id="notes"
+              name="notes"
+              maxlength="500"
+              placeholder="Besondere Wünsche…"
+            ></textarea>
+          </div>
+
+        </div>
+
+        <div class="form-submit">
+          <button
+            class="btn-book"
+            type="submit"
+            id="btn-book"
+            aria-describedby="booking-note"
+            data-i18n="form_submit"
+          >
+            Termin anfragen
+          </button>
+          <p class="booking-note" id="booking-note" data-i18n="form_note">
+            Demo: Die Anfrage wird per E-Mail an den Betreiber dieser Demo gesendet, es wird kein Termin gebucht. Bitte nur Beispieldaten eingeben.
+          </p>
+        </div>
+
+        <!-- Spam trap: hidden from people, filled in by bots -->
+        <div class="hp" aria-hidden="true">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section class="section-contact" id="contact" aria-labelledby="contact-title">
+    <div class="contact-content reveal">
+      <p class="section-label" data-i18n="contact_label">Finden Sie uns</p>
+      <h2 class="philosophy-title" id="contact-title" data-i18n="contact_title">
+        Kontakt &amp;<br>Öffnungszeiten
+      </h2>
+
+      <div class="contact-grid-internal">
+        <div class="contact-col">
+          <p class="contact-label" data-i18n="contact_address_label">Adresse</p>
+          <address class="contact-value">
+            Niederdorfstrasse 42<br>
+            8001 Zürich
+          </address>
+          <a
+            href="https://www.google.com/maps/dir/?api=1&destination=Niederdorfstrasse+42+8001+Zürich"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="route-link"
+            data-i18n="contact_route"
+          >→ Route berechnen</a>
+        </div>
+
+        <div class="contact-col">
+          <p class="contact-label" data-i18n="contact_contact_label">Kontakt</p>
+          <div class="contact-value">
+            <a href="tel:+41441234567" aria-label="Anrufen: +41 44 123 45 67">+41 44 123 45 67</a><br>
+            <a href="mailto:hello@schnittundseele.ch">hello@schnittundseele.ch</a>
+          </div>
+        </div>
+
+        <div class="contact-col full-width">
+          <p class="contact-label" data-i18n="contact_hours_label">Öffnungszeiten</p>
+          <dl class="opening-hours">
+            <div class="hour-row">
+              <dt data-i18n="hours_mon">Montag</dt>
+              <dd data-i18n="hours_closed">Geschlossen</dd>
+            </div>
+            <div class="hour-row">
+              <dt data-i18n="hours_tue_fri">Dienstag – Freitag</dt>
+              <dd>09:00 – 19:00</dd>
+            </div>
+            <div class="hour-row">
+              <dt data-i18n="hours_sat">Samstag</dt>
+              <dd>08:30 – 17:00</dd>
+            </div>
+            <div class="hour-row">
+              <dt data-i18n="hours_sun">Sonntag</dt>
+              <dd data-i18n="hours_closed">Geschlossen</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-map">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2701.9155397672575!2d8.541375876472879!3d47.37456690397165!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x479aa0a83a4a4caf%3A0x5e66ec9b685d07de!2sNiederdorfstrasse%2042%2C%208001%20Z%C3%BCrich!5e0!3m2!1sde!2sch!4v1776669941405!5m2!1sde!2sch"
+        title="Standort SCHNITT &amp; SEELE auf Google Maps"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer" role="contentinfo">
+  <div class="footer-grid">
+    <div class="footer-col brand-col">
+      <div class="footer-brand-name" aria-label="Schnitt und Seele">
+        SCHNITT<span aria-hidden="true">&amp;</span>SEELE
+      </div>
+      <p class="footer-tagline" data-i18n="footer_tagline">
+        Ihr exklusiver Coiffeursalon im Herzen der Zürcher Altstadt. Wo Handwerk auf Leidenschaft und Ästhetik auf Wohlbefinden trifft.
+      </p>
+      <div class="social-links">
+        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram – externer Link">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true" focusable="false">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+          </svg>
+        </a>
+        <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Facebook – externer Link">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true" focusable="false">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+          </svg>
+        </a>
+        <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="TikTok – externer Link">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true" focusable="false">
+            <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4 data-i18n="footer_nav_title">Navigation</h4>
+      <ul role="list">
+        <li><a href="#philosophy" data-i18n="nav_philosophy">Philosophie</a></li>
+        <li><a href="#team" data-i18n="nav_team">Team</a></li>
+        <li><a href="#services" data-i18n="nav_services">Leistungen</a></li>
+        <li><a href="#booking" data-i18n="nav_cta">Terminbuchung</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4 data-i18n="footer_contact_title">Kontakt</h4>
+      <ul role="list">
+        <li><a href="tel:+41441234567">+41 44 123 45 67</a></li>
+        <li><a href="mailto:hello@schnittundseele.ch">hello@schnittundseele.ch</a></li>
+        <li><a href="#contact" data-i18n="footer_directions">Anfahrt &amp; Karte</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4 data-i18n="footer_location_title">Location</h4>
+      <address class="footer-tagline">
+        Niederdorfstrasse 42<br>
+        8001 Zürich<br>
+        Schweiz
+      </address>
+    </div>
+  </div>
+
+  <p class="demo-notice" data-i18n="demo_notice">Demo-Website: SCHNITT &amp; SEELE ist ein fiktiver Salon. Personen, Adresse und Telefonnummer sind erfunden.</p>
+
+  <div class="footer-bottom">
+    <p class="footer-copy">&copy; <span id="footer-year"></span> SCHNITT &amp; SEELE. <span data-i18n="footer_rights">Alle Rechte vorbehalten.</span></p>
+    <div class="footer-legal">
+      <a href="pages/impressum.html" data-i18n="footer_impressum">Impressum</a>
+      <a href="pages/datenschutz.html" data-i18n="footer_privacy">Datenschutz</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast Notification -->
+<div id="toast" role="alert" aria-live="assertive" aria-atomic="true" class="toast" hidden></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

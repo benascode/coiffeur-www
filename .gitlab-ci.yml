@@ -1,0 +1,84 @@
+---
+# GitLab CI (alternative to GitHub Actions): same checks and deploy,
+# same tool versions and variable names.
+stages:
+  - validate
+  - deploy
+
+.on_push_or_mr:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# ----------------------------------------------------------------------
+# STAGE: VALIDATE
+# ----------------------------------------------------------------------
+lint:
+  stage: validate
+  extends: .on_push_or_mr
+  image: node:26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+  before_script:
+    - cd lint
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run lint:html
+    - npm run lint:css
+    - npm run lint:js
+
+php:
+  stage: validate
+  extends: .on_push_or_mr
+  # Same PHP minor version as the Hostpoint server.
+  image: php:8.3-cli-alpine3.24@sha256:6af812ec8035623727a7a9bfa41c6e8838e93dcad82e9119f33d9da130c5a472
+  script:
+    - php -l app/contact.php
+
+go-lint:
+  stage: validate
+  extends: .on_push_or_mr
+  image: golangci/golangci-lint:v2.15.0@sha256:fbfcfd12a6f8d7f1b97b3362ca80fc2a244d46863148c73cb88e7793af96c481
+  script:
+    - cd go
+    - go mod tidy -diff
+    - golangci-lint run ./...
+
+go-test:
+  stage: validate
+  extends: .on_push_or_mr
+  image: golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28
+  script:
+    - go -C go vet ./...
+    - go -C go test -race ./...
+
+# ----------------------------------------------------------------------
+# STAGE: DEPLOY (Hostpoint)
+# Variables: SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS, SSH_HOST, SSH_USER, REMOTE_TARGET,
+# SMTP_USER, SMTP_PASSWORD, CONTACT_FROM, CONTACT_TO
+# (optional SMTP_HOST, SMTP_PORT, CONTACT_RATE_LIMIT)
+# ----------------------------------------------------------------------
+deploy:
+  stage: deploy
+  image: golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+  resource_group: hostpoint
+  environment:
+    name: hostpoint
+    url: $SITE_URL
+  rules:
+    # Manual start only: protect the hostpoint environment so that only the
+    # owner may run it (Settings -> CI/CD -> Protected environments).
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
+      when: manual
+  before_script:
+    - apk add --no-cache rsync openssh-client
+    - CGO_ENABLED=0 go -C go build -trimpath -o /usr/local/bin/sitectl ./cmd/sitectl
+    - install -d -m 700 ~/.ssh
+    # File-type variables hold a path, plain variables the content.
+    - if [ -f "$SSH_PRIVATE_KEY" ]; then tr -d '\r' < "$SSH_PRIVATE_KEY"; else printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r'; fi > ~/.ssh/deploy_key
+    - chmod 600 ~/.ssh/deploy_key
+    - if [ -f "$SSH_KNOWN_HOSTS" ]; then cat "$SSH_KNOWN_HOSTS"; else printf '%s\n' "$SSH_KNOWN_HOSTS"; fi > ~/.ssh/known_hosts
+  script:
+    # Validates all settings, writes the contact form configuration outside
+    # the web root, then mirrors app/ to the web root.
+    - sitectl deploy --site app
+  after_script:
+    - rm -f ~/.ssh/deploy_key

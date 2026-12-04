@@ -1,0 +1,156 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Manual deploy: Actions -> CI -> Run workflow on main (checks run first).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# PR runs are cancelled when superseded. A running main run (it deploys)
+# is never cancelled; a waiting one is replaced by the newer push, whose
+# run then checks and deploys both changes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # HTML, CSS and JavaScript of the site (app/), tooling in lint/.
+  lint:
+    name: lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: lint
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          cache: npm
+          cache-dependency-path: lint/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: HTML (htmlhint)
+        run: npm run lint:html
+      - name: CSS (stylelint)
+        run: npm run lint:css
+      - name: JavaScript (eslint)
+        run: npm run lint:js
+
+  php:
+    name: php
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    # Same PHP minor version as the Hostpoint server.
+    container: php:8.3-cli-alpine3.24@sha256:6af812ec8035623727a7a9bfa41c6e8838e93dcad82e9119f33d9da130c5a472
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Syntax check
+        run: php -l app/contact.php
+
+  go-lint:
+    name: go-lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.mod
+      - name: go mod tidy
+        run: go -C go mod tidy -diff
+      - name: golangci-lint
+        working-directory: go
+        run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...
+
+  go-test:
+    name: go-test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.mod
+      - name: go vet
+        run: go -C go vet ./...
+      - name: go test
+        run: go -C go test -race ./...
+
+  # Publishes app/ to Hostpoint after every check passed, only for a push
+  # to main or a manual run on main. Pull requests never reach this job,
+  # and the hostpoint environment (which holds all secrets) accepts the
+  # branch main only. No workflow_run / pull_request_target triggers.
+  deploy:
+    name: deploy
+    needs: [lint, php, go-lint, go-test]
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-hostpoint
+      cancel-in-progress: false
+    environment:
+      name: hostpoint
+      # Public URL of the site, set as environment variable (not in the code).
+      url: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.mod
+
+      - name: Build sitectl
+        run: go -C go build -trimpath -o "$RUNNER_TEMP/sitectl" ./cmd/sitectl
+
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS || secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      # sitectl validates all settings, writes the contact form configuration
+      # outside the web root (password via stdin, never on a command line)
+      # and then mirrors app/ to the web root with rsync.
+      - name: Deploy
+        env:
+          SSH_HOST: ${{ vars.SSH_HOST || secrets.SSH_HOST }}
+          SSH_USER: ${{ vars.SSH_USER || secrets.SSH_USER }}
+          REMOTE_TARGET: ${{ vars.REMOTE_TARGET || secrets.REMOTE_TARGET }}
+          SMTP_HOST: ${{ vars.SMTP_HOST || secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT || secrets.SMTP_PORT }}
+          SMTP_USER: ${{ vars.SMTP_USER || secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          CONTACT_FROM: ${{ vars.CONTACT_FROM || secrets.CONTACT_FROM }}
+          CONTACT_TO: ${{ vars.CONTACT_TO || secrets.CONTACT_TO }}
+          CONTACT_RATE_LIMIT: ${{ vars.CONTACT_RATE_LIMIT || secrets.CONTACT_RATE_LIMIT }}
+        run: '"$RUNNER_TEMP/sitectl" deploy --site app'
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
