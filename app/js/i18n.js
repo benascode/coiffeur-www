@@ -94,6 +94,9 @@ const i18n = (() => {
       form_phone: 'Telefon / WhatsApp',
       form_email: 'E-Mail-Adresse',
       form_notes: 'Anmerkungen (optional)',
+      ph_name: 'Ihr Name',
+      ph_email: 'ihre@email.ch',
+      ph_notes: 'Besondere Wünsche…',
       form_submit: 'Termin anfragen',
       form_note: 'Demo: Die Anfrage wird per E-Mail an den Betreiber dieser Demo gesendet, es wird kein Termin gebucht. Bitte nur Beispieldaten eingeben.',
       opt_ladies_cut: 'Damenschnitt',
@@ -205,6 +208,9 @@ const i18n = (() => {
       form_phone: 'Phone / WhatsApp',
       form_email: 'Email address',
       form_notes: 'Notes (optional)',
+      ph_name: 'Your name',
+      ph_email: 'your@email.com',
+      ph_notes: 'Special requests…',
       form_submit: 'Request appointment',
       form_note: 'Demo: the request is e-mailed to the operator of this demo, no appointment is booked. Please enter sample data only.',
       opt_ladies_cut: 'Ladies\' cut',
@@ -316,6 +322,9 @@ const i18n = (() => {
       form_phone: 'Téléphone / WhatsApp',
       form_email: 'Adresse e-mail',
       form_notes: 'Remarques (optionnel)',
+      ph_name: 'Votre nom',
+      ph_email: 'votre@email.ch',
+      ph_notes: 'Demandes particulières…',
       form_submit: 'Demander un rendez-vous',
       form_note: 'Démo : la demande est envoyée par e-mail à l’exploitant de cette démo, aucun rendez-vous n’est réservé. Veuillez saisir uniquement des données fictives.',
       opt_ladies_cut: 'Coupe femme',
@@ -427,6 +436,9 @@ const i18n = (() => {
       form_phone: 'Telefono / WhatsApp',
       form_email: 'Indirizzo e-mail',
       form_notes: 'Note (opzionale)',
+      ph_name: 'Il vostro nome',
+      ph_email: 'vostra@email.ch',
+      ph_notes: 'Richieste particolari…',
       form_submit: 'Richiedi appuntamento',
       form_note: 'Demo: la richiesta viene inviata per e-mail al gestore di questa demo, nessun appuntamento viene prenotato. Inserite solo dati di esempio.',
       opt_ladies_cut: 'Taglio donna',
@@ -495,6 +507,10 @@ const i18n = (() => {
   }
 
   function applyTranslations(lang) {
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'), {}, lang));
+    });
+
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       const value = t(key, {}, lang);
