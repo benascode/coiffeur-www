@@ -82,7 +82,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout,
 func runDeploy(ctx context.Context, args []string, getenv func(string) string, stdout, stderr io.Writer, runner deploy.Runner) error {
 	fs := flag.NewFlagSet("deploy", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	site := fs.String("site", "app", "local site directory")
+	site := fs.String("site", "apps", "local site directory")
 	key := fs.String("key", defaultKey(getenv), "SSH private key")
 	dryRun := fs.Bool("dry-run", false, "show what rsync would change; do not upload the contact configuration")
 	if err := fs.Parse(args); err != nil {

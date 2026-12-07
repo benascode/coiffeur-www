@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="benascode/coiffeur-www - demo website of a fictional hair salon with a PHP booking form, checked in CI and deployed to the hosting" width="100%">
+  <img src=".github/assets/banner.svg" alt="coiffeur-www - demo website of a fictional hair salon with a PHP booking form, checked in CI and deployed to the hosting" width="100%">
 </p>
 
 <p align="center">
@@ -63,7 +63,7 @@ flowchart LR
 2. On a push to `main`, after all checks passed, the `deploy` job in `CI`
    waits for approval in the `hostpoint` environment, then builds
    `sitectl` (Go, in `go/`), which checks all settings, writes the booking
-   form configuration on the server and mirrors `app/` to the web root
+   form configuration on the server and mirrors `apps/` to the web root
    with `rsync --delete`.
 3. The booking form posts to `contact.php`, which validates the input and
    sends a plain text e-mail with `Reply-To` set to the visitor's address.
@@ -126,11 +126,11 @@ the logs mask secrets; values stored as variables are shown in plain text.
 The `deploy` job in `CI` runs after all checks passed on a push to `main`
 and waits for approval; to deploy by hand, run `CI` on `main` (Actions →
 CI → Run workflow), the checks run first. `rsync --delete` makes the web
-root match `app/`: anything uploaded there by other means is removed.
+root match `apps/`: anything uploaded there by other means is removed.
 
 ### GitLab CI (alternative)
 
-`.gitlab-ci.yml` has the same jobs and uses the same variable names as
+`ci/gitlab-ci.yml` (set it under *Settings → CI/CD → General pipelines → CI/CD configuration file*) has the same jobs and uses the same variable names as
 protected CI/CD variables with the **environment scope `hostpoint`**, so
 only the deploy job receives them. The deploy job starts manually only;
 make `hostpoint` a protected environment that only the owner may deploy
@@ -141,12 +141,12 @@ should be of type *File* (multi-line values cannot be masked).
 
 | What | File |
 |---|---|
-| All texts in DE / EN / FR / IT | `app/js/i18n.js` |
-| Colours, fonts, layout | `app/css/style.css`, `app/css/fonts.css` |
-| Imprint, privacy policy (German, sample texts) | `app/pages/impressum.html`, `app/pages/datenschutz.html` |
-| Photos | `app/assets/img/` - WebP without metadata; team 4:5 (640×800), philosophy 4:5 (800×1000), hero poster = first video frame (1280×720) |
-| Hero video | `app/assets/video/hero.webm`, `hero.mp4` - 1280×720, 25 fps, no audio, about 2 MB each; paused for visitors who prefer reduced motion |
-| Services, stylists, time slots | `<select>` elements in `app/index.html` **and** the lists `SERVICES`, `STYLISTS` (key and name for the e-mail), `TIMES` in `app/contact.php` |
+| All texts in DE / EN / FR / IT | `apps/js/i18n.js` |
+| Colours, fonts, layout | `apps/css/style.css`, `apps/css/fonts.css` |
+| Imprint, privacy policy (German, sample texts) | `apps/pages/impressum.html`, `apps/pages/datenschutz.html` |
+| Photos | `apps/assets/img/` - WebP without metadata; team 4:5 (640×800), philosophy 4:5 (800×1000), hero poster = first video frame (1280×720) |
+| Hero video | `apps/assets/video/hero.webm`, `hero.mp4` - 1280×720, 25 fps, no audio, about 2 MB each; paused for visitors who prefer reduced motion |
+| Services, stylists, time slots | `<select>` elements in `apps/index.html` **and** the lists `SERVICES`, `STYLISTS` (key and name for the e-mail), `TIMES` in `apps/contact.php` |
 
 ## Security
 
@@ -183,34 +183,34 @@ should be of type *File* (multi-line values cannot be masked).
 ```sh
 # website linters (Node.js 26), run in lint/
 cd lint && npm ci && npm run lint && cd ..
-php -l app/contact.php
+php -l apps/contact.php
 
 # deploy tool (Go 1.27)
 go -C go test -race ./...
 go -C go run ./cmd/sitectl check      # validates the deploy settings from the environment
-go -C go run ./cmd/sitectl deploy --site ../app --dry-run   # key: ~/.ssh/deploy_key or --key
+go -C go run ./cmd/sitectl deploy --site ../appss --dry-run   # key: ~/.ssh/deploy_key or --key
 ```
 
-Open `app/index.html` in a browser to preview; the booking form needs a
+Open `apps/index.html` in a browser to preview; the booking form needs a
 PHP server and a configuration file.
 
 | Path | Purpose |
 |---|---|
-| `app/` | the website, deployed as is to the web root |
-| `app/index.html`, `app/pages/` | single-page site, imprint and privacy policy |
-| `app/css/`, `app/js/` | styles, translations and scripts |
-| `app/assets/` | fonts (SIL OFL, `OFL-*.txt`) and images |
-| `app/contact.php` | booking form handler |
-| `app/.htaccess`, `app/robots.txt` | Apache security headers, caching, `noindex` |
+| `apps/` | the website, deployed as is to the web root |
+| `apps/index.html`, `apps/pages/` | single-page site, imprint and privacy policy |
+| `apps/css/`, `apps/js/` | styles, translations and scripts |
+| `apps/assets/` | fonts (SIL OFL, `OFL-*.txt`) and images |
+| `apps/contact.php` | booking form handler |
+| `apps/.htaccess`, `apps/robots.txt` | Apache security headers, caching, `noindex` |
 | `go/` | `sitectl`: validates settings, writes the form configuration, runs rsync |
 | `lint/` | pinned linters (htmlhint, stylelint, eslint) and their configuration |
 | `.github/workflows/ci.yml` | `CI`: lint, php, go-lint, go-test, then deploy (main only, approval) |
-| `.gitlab-ci.yml` | same pipeline for GitLab |
+| `ci/gitlab-ci.yml` | same pipeline for GitLab |
 
 ## License
 
 The code is licensed under the [MIT License](LICENSE). The fonts in
-`app/assets/fonts/` are licensed under the SIL Open Font License 1.1. The
+`apps/assets/fonts/` are licensed under the SIL Open Font License 1.1. The
 photos and the hero video (Pexels) are stock media under their own licence
 and are not covered by the MIT License. SCHNITT & SEELE and all people named on the site are
 fictional; product brands mentioned on the site belong to their owners.

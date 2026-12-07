@@ -31,7 +31,7 @@ php:
   # Same PHP minor version as the Hostpoint server.
   image: php:8.3-cli-alpine3.24@sha256:6af812ec8035623727a7a9bfa41c6e8838e93dcad82e9119f33d9da130c5a472
   script:
-    - php -l app/contact.php
+    - php -l apps/contact.php
 
 go-lint:
   stage: validate
@@ -78,7 +78,7 @@ deploy:
     - if [ -f "$SSH_KNOWN_HOSTS" ]; then cat "$SSH_KNOWN_HOSTS"; else printf '%s\n' "$SSH_KNOWN_HOSTS"; fi > ~/.ssh/known_hosts
   script:
     # Validates all settings, writes the contact form configuration outside
-    # the web root, then mirrors app/ to the web root.
-    - sitectl deploy --site app
+    # the web root, then mirrors apps/ to the web root.
+    - sitectl deploy --site apps
   after_script:
     - rm -f ~/.ssh/deploy_key
