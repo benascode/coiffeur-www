@@ -3,19 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Exklusiver Coiffeursalon in der Zürcher Altstadt. Präzision trifft Seele.">
+  <meta name="description" data-i18n="meta_description" data-i18n-attr="content" content="Exklusiver Coiffeursalon in der Zürcher Altstadt. Präzision trifft Seele.">
   <meta name="theme-color" content="#0a192f">
 
   <!-- Demo site: keep it out of search engines -->
   <meta name="robots" content="noindex, nofollow">
 
   <!-- Open Graph -->
-  <meta property="og:title" content="SCHNITT & SEELE – Coiffeursalon Zürich">
-  <meta property="og:description" content="Ihr Refugium in der Zürcher Altstadt — wo Präzision auf Seele trifft.">
+  <meta property="og:title" data-i18n="meta_title" data-i18n-attr="content" content="SCHNITT & SEELE – Coiffeursalon Zürich">
+  <meta property="og:description" data-i18n="og_description" data-i18n-attr="content" content="Ihr Refugium in der Zürcher Altstadt — wo Präzision auf Seele trifft.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_CH">
+  <meta property="og:site_name" content="SCHNITT &amp; SEELE">
+  <meta property="og:image" content="assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" data-i18n="meta_title" data-i18n-attr="content" content="SCHNITT &amp; SEELE – Coiffeursalon Zürich">
+  <meta name="twitter:card" content="summary_large_image">
 
-  <title>SCHNITT &amp; SEELE – Coiffeursalon Zürich</title>
+  <title data-i18n="meta_title">SCHNITT &amp; SEELE – Coiffeursalon Zürich</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/fonts.css">
 
   <link rel="stylesheet" href="css/style.css">
@@ -49,8 +56,8 @@
 <a class="skip-link" href="#main-content" data-i18n="skip_nav">Zum Hauptinhalt springen</a>
 
 <!-- ===== NAVIGATION ===== -->
-<nav id="main-nav" role="navigation" aria-label="Hauptnavigation">
-  <a href="#home" class="nav-logo" aria-label="SCHNITT & SEELE – Zur Startseite">
+<nav id="main-nav" role="navigation" aria-label="Hauptnavigation" data-i18n="nav_label" data-i18n-attr="aria-label">
+  <a href="#home" class="nav-logo" aria-label="SCHNITT & SEELE – Zur Startseite" data-i18n="logo_label" data-i18n-attr="aria-label">
     SCHNITT<span aria-hidden="true">&amp;</span>SEELE
   </a>
 
@@ -61,6 +68,8 @@
     aria-controls="nav-menu"
     aria-expanded="false"
     aria-label="Menü öffnen"
+    data-i18n="menu_open"
+    data-i18n-attr="aria-label"
   >
     <span aria-hidden="true"></span>
     <span aria-hidden="true"></span>
@@ -76,11 +85,11 @@
   </ul>
 
   <!-- Language Switcher -->
-  <div class="lang-switcher" role="group" aria-label="Sprache wählen">
-    <button class="lang-btn active" data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button>
-    <button class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
-    <button class="lang-btn" data-lang="fr" aria-pressed="false" aria-label="Français">FR</button>
-    <button class="lang-btn" data-lang="it" aria-pressed="false" aria-label="Italiano">IT</button>
+  <div class="lang-switcher" role="group" aria-label="Sprache wählen" data-i18n="lang_label" data-i18n-attr="aria-label">
+    <a class="lang-btn" href="index.html" data-lang="de" lang="de" aria-label="DE – Deutsch">DE</a>
+    <a class="lang-btn" href="index.html" data-lang="en" lang="en" aria-label="EN – English">EN</a>
+    <a class="lang-btn" href="index.html" data-lang="fr" lang="fr" aria-label="FR – Français">FR</a>
+    <a class="lang-btn" href="index.html" data-lang="it" lang="it" aria-label="IT – Italiano">IT</a>
   </div>
 
   <a href="#booking" class="nav-cta" data-i18n="nav_cta">Jetzt buchen</a>
@@ -563,7 +572,7 @@
     </div>
 
     <div class="footer-col">
-      <h4 data-i18n="footer_nav_title">Navigation</h4>
+      <h3 data-i18n="footer_nav_title">Navigation</h3>
       <ul role="list">
         <li><a href="#philosophy" data-i18n="nav_philosophy">Philosophie</a></li>
         <li><a href="#team" data-i18n="nav_team">Team</a></li>
@@ -573,7 +582,7 @@
     </div>
 
     <div class="footer-col">
-      <h4 data-i18n="footer_contact_title">Kontakt</h4>
+      <h3 data-i18n="footer_contact_title">Kontakt</h3>
       <ul role="list">
         <li><a href="tel:+41441234567">+41 44 123 45 67</a></li>
         <li><a href="mailto:hello@schnittundseele.ch">hello@schnittundseele.ch</a></li>
@@ -582,7 +591,7 @@
     </div>
 
     <div class="footer-col">
-      <h4 data-i18n="footer_location_title">Location</h4>
+      <h3 data-i18n="footer_location_title">Location</h3>
       <address class="footer-tagline">
         Niederdorfstrasse 42<br>
         8001 Zürich<br>

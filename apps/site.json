@@ -1,0 +1,5 @@
+{
+  "baseURL": "https://coiffeur.fs167.ch",
+  "defaultLang": "de",
+  "locales": { "de": "de_CH", "en": "en_GB", "fr": "fr_CH", "it": "it_CH" }
+}

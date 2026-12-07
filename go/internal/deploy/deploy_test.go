@@ -78,8 +78,8 @@ func TestDeployOrderAndArguments(t *testing.T) {
 	if err := d.Deploy(context.Background()); err != nil {
 		t.Fatalf("Deploy: %v", err)
 	}
-	if len(f.calls) != 2 || f.calls[0].name != "ssh" || f.calls[1].name != "rsync" {
-		t.Fatalf("calls = %+v, want ssh then rsync", f.calls)
+	if len(f.calls) != 3 || f.calls[0].name != "ssh" || f.calls[1].name != "rsync" || f.calls[2].name != "rsync" {
+		t.Fatalf("calls = %+v, want ssh, then rsync twice", f.calls)
 	}
 
 	ssh := f.calls[0]
@@ -89,7 +89,7 @@ func TestDeployOrderAndArguments(t *testing.T) {
 		}
 	}
 	// The password must travel through stdin only.
-	for _, a := range append(ssh.args, f.calls[1].args...) {
+	for _, a := range slices.Concat(ssh.args, f.calls[1].args, f.calls[2].args) {
 		if strings.Contains(a, `p"a$s\word`) {
 			t.Fatalf("password on the command line: %q", a)
 		}
@@ -114,12 +114,20 @@ func TestDeployOrderAndArguments(t *testing.T) {
 		t.Errorf("remote command does not check the size (%s): %q", want, remote)
 	}
 
-	rsync := f.calls[1].args
+	// First pass: everything but the pages, nothing deleted.
+	assets := f.calls[1].args
+	if slices.Contains(assets, "--delete-delay") || !slices.Contains(assets, "*.html") {
+		t.Errorf("first rsync pass must exclude *.html and not delete: %v", assets)
+	}
+	rsync := f.calls[2].args
+	if slices.Contains(rsync, "*.html") {
+		t.Errorf("second rsync pass must include the pages: %v", rsync)
+	}
 	n := len(rsync)
 	if rsync[n-2] != d.Site+"/" || rsync[n-1] != "webuser@sl0000.web.example.ch:www/example.ch/" {
 		t.Errorf("rsync source/destination = %v", rsync[n-2:])
 	}
-	for _, want := range []string{"--delete", "--checksum", "--rsync-path=" + RemoteRsync, "/private/", "/coiffeur-contact.json"} {
+	for _, want := range []string{"--delete-delay", "--checksum", "--rsync-path=" + RemoteRsync, "private/", "*-contact.json"} {
 		if !slices.Contains(rsync, want) {
 			t.Errorf("rsync args %v miss %q", rsync, want)
 		}
@@ -186,6 +194,16 @@ func TestDeployRefusesBadSites(t *testing.T) {
 		{"contains private", func(t *testing.T) string {
 			s := newSite(t)
 			_ = os.Mkdir(filepath.Join(s, "private"), 0o700)
+			return s
+		}, "must never be published"},
+		{"config in a subdirectory", func(t *testing.T) string {
+			s := newSite(t)
+			_ = os.WriteFile(filepath.Join(s, "assets", "coiffeur-contact.json"), []byte("{}"), 0o600)
+			return s
+		}, "must never be published"},
+		{"unbuilt source", func(t *testing.T) string {
+			s := newSite(t)
+			_ = os.WriteFile(filepath.Join(s, "site.json"), []byte("{}"), 0o600)
 			return s
 		}, "must never be published"},
 	}
