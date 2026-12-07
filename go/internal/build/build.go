@@ -227,9 +227,12 @@ func checkDirs(site, out string) (string, error) {
 	return resolved, nil
 }
 
-// readSrc reads a file of the site (slash path).
+// readSrc reads a file of the site (slash path). A UTF-8 byte order mark
+// is dropped: before <!DOCTYPE> it would push the page into quirks mode
+// and the <head> content into the <body>.
 func (b *Builder) readSrc(rel string) ([]byte, error) {
-	return b.src.ReadFile(filepath.FromSlash(rel))
+	data, err := b.src.ReadFile(filepath.FromSlash(rel))
+	return bytes.TrimPrefix(data, []byte("\xef\xbb\xbf")), err
 }
 
 func (b *Builder) run() error {
@@ -575,7 +578,10 @@ func (b *Builder) render(doc *html.Node, page, lang string, alts map[string]stri
 		}
 		switch n.DataAtom {
 		case atom.Html:
-			setAttr(n, "lang", lang)
+			// Untranslated pages keep the language of their source.
+			if b.transl[page] {
+				setAttr(n, "lang", lang)
+			}
 		case atom.Head:
 			head = n
 		case atom.Body:

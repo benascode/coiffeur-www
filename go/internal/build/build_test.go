@@ -34,7 +34,7 @@ func site(t *testing.T, files map[string]string) string {
 <form action="contact.php"></form>
 <script src="js/a.js"></script><script src="js/b.js"></script>
 </body></html>`,
-		"pages/legal.html": `<!DOCTYPE html><html lang="de"><head><title>Legal</title>
+		"pages/legal.html": "\ufeff" + `<!DOCTYPE html><html lang="fr"><head><title>Legal</title>
 <link rel="stylesheet" href="../css/a.css"></head><body><a href="../index.html">Home</a></body></html>`,
 		"css/a.css":        `body { background: url("../assets/logo.webp") }`,
 		"css/b.css":        `p { color: red }`,
@@ -117,7 +117,10 @@ func TestBuild(t *testing.T) {
 
 	// Pages without data-i18n exist once, in the default language.
 	legal := read(t, out, "pages/legal.html")
-	mustContain(t, "legal", legal, `href="/"`, `<link rel="canonical" href="https://example.com/pages/legal.html">`)
+	if !strings.HasPrefix(legal, "<!doctype html><html lang=\"fr\"><head><title>") {
+		t.Errorf("byte order mark not removed:\n%s", legal)
+	}
+	mustContain(t, "legal", legal, `<html lang="fr">`, `href="/"`, `<link rel="canonical" href="https://example.com/pages/legal.html">`)
 	if strings.Contains(legal, "hreflang") {
 		t.Error("untranslated page has hreflang links")
 	}

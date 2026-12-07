@@ -40,9 +40,10 @@ var (
 // exist in the source directory: finding them means the site was not built.
 var forbidden = []string{"private", ContactConfigFile, "site.json", "i18n"}
 
-// rsyncExcludes keep local clutter and secrets out of the web root, at
-// any depth.
-var rsyncExcludes = []string{".DS_Store", ".git*", "private/", "*-contact.json"}
+// rsyncHidden keeps local clutter and secrets out of the web root, at any
+// depth. They are hidden on the sending side only (filter rule "H", not
+// --exclude), so --delete still removes such files from the server.
+var rsyncHidden = []string{".DS_Store", ".git*", "private/", "*-contact.json"}
 
 // RemoteRsync is the rsync binary on the Hostpoint servers (FreeBSD).
 const RemoteRsync = "/usr/local/bin/rsync"
@@ -170,8 +171,8 @@ func (d *Deployer) Sync(ctx context.Context) error {
 
 func (d *Deployer) rsync(ctx context.Context, extra ...string) error {
 	args := append([]string{"-rlpvz", "--checksum"}, extra...)
-	for _, e := range rsyncExcludes {
-		args = append(args, "--exclude", e)
+	for _, h := range rsyncHidden {
+		args = append(args, "--filter", "H "+h)
 	}
 	args = append(args,
 		"-e", "ssh "+strings.Join(d.sshOptions(), " "),

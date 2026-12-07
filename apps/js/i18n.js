@@ -14,7 +14,9 @@
 const i18n = (() => {
   'use strict';
 
-  const STORAGE_KEY = 'ss_lang';
+  // Only an explicit pick in the switcher is stored. A new key, because the
+  // old 'ss_lang' also held languages guessed from the browser.
+  const STORAGE_KEY = 'ss_lang_picked';
   const lang = document.documentElement.lang || 'de';
 
   let dict = {};
@@ -47,7 +49,8 @@ const i18n = (() => {
   const xDefault = document.querySelector('link[rel="alternate"][hreflang="x-default"]');
   const stored = storageLoad();
   // Paths only: the links are absolute URLs of the live site.
-  if (stored && stored !== lang && xDefault && new URL(xDefault.href).pathname === location.pathname) {
+  const path = location.pathname.replace(/index\.html$/, '');
+  if (stored && stored !== lang && xDefault && new URL(xDefault.href).pathname === path) {
     const alt = document.querySelector(`link[rel="alternate"][hreflang="${CSS.escape(stored)}"]`);
     if (alt) location.replace(new URL(alt.href).pathname + location.search + location.hash);
   }

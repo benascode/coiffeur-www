@@ -127,10 +127,13 @@ func TestDeployOrderAndArguments(t *testing.T) {
 	if rsync[n-2] != d.Site+"/" || rsync[n-1] != "webuser@sl0000.web.example.ch:www/example.ch/" {
 		t.Errorf("rsync source/destination = %v", rsync[n-2:])
 	}
-	for _, want := range []string{"--delete-delay", "--checksum", "--rsync-path=" + RemoteRsync, "private/", "*-contact.json"} {
+	for _, want := range []string{"--delete-delay", "--checksum", "--rsync-path=" + RemoteRsync, "H private/", "H *-contact.json"} {
 		if !slices.Contains(rsync, want) {
 			t.Errorf("rsync args %v miss %q", rsync, want)
 		}
+	}
+	if slices.Contains(rsync, "--exclude") {
+		t.Error("--exclude also protects server files from --delete; use sender-side filters")
 	}
 	if slices.Contains(rsync, "--dry-run") {
 		t.Error("unexpected --dry-run")
