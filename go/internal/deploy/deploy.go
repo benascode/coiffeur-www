@@ -50,7 +50,7 @@ type Runner func(ctx context.Context, name string, args []string, stdin io.Reade
 // Deployer publishes a site directory.
 type Deployer struct {
 	Config  Config
-	Site    string // local site directory, e.g. app
+	Site    string // local site directory, e.g. apps
 	KeyFile string // SSH private key
 	DryRun  bool   // rsync --dry-run, no configuration upload
 	Run     Runner

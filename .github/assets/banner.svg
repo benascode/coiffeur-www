@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
-  <title id="title">benascode/coiffeur-www</title>
+  <title id="title">coiffeur-www</title>
   <desc id="desc">Demo website of a fictional hair salon: HTML, CSS and JavaScript in four languages, a PHP booking form, checked in CI and deployed to the hosting with a Go CLI</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -36,7 +36,7 @@
   </g>
 
   <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
-    <text x="620" y="135" font-size="40" font-weight="700" fill="#f8fafc">benascode/coiffeur-www</text>
+    <text x="620" y="135" font-size="40" font-weight="700" fill="#f8fafc">coiffeur-www</text>
     <text x="620" y="178" font-size="20" fill="#a3bbd0">Demo website of a fictional hair salon</text>
     <text x="620" y="208" font-size="16" fill="#94a3b8">static · multilingual · booking form · self-hosted fonts</text>
   </g>

@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # HTML, CSS and JavaScript of the site (app/), tooling in lint/.
+  # HTML, CSS and JavaScript of the site (apps/), tooling in lint/.
   lint:
     name: lint
     runs-on: ubuntu-26.04
@@ -55,7 +55,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Syntax check
-        run: php -l app/contact.php
+        run: php -l apps/contact.php
 
   go-lint:
     name: go-lint
@@ -92,7 +92,7 @@ jobs:
       - name: go test
         run: go -C go test -race ./...
 
-  # Publishes app/ to Hostpoint after every check passed, only for a push
+  # Publishes apps/ to Hostpoint after every check passed, only for a push
   # to main or a manual run on main. Pull requests never reach this job,
   # and the hostpoint environment (which holds all secrets) accepts the
   # branch main only. No workflow_run / pull_request_target triggers.
@@ -136,7 +136,7 @@ jobs:
 
       # sitectl validates all settings, writes the contact form configuration
       # outside the web root (password via stdin, never on a command line)
-      # and then mirrors app/ to the web root with rsync.
+      # and then mirrors apps/ to the web root with rsync.
       - name: Deploy
         env:
           SSH_HOST: ${{ vars.SSH_HOST || secrets.SSH_HOST }}
@@ -149,7 +149,7 @@ jobs:
           CONTACT_FROM: ${{ vars.CONTACT_FROM || secrets.CONTACT_FROM }}
           CONTACT_TO: ${{ vars.CONTACT_TO || secrets.CONTACT_TO }}
           CONTACT_RATE_LIMIT: ${{ vars.CONTACT_RATE_LIMIT || secrets.CONTACT_RATE_LIMIT }}
-        run: '"$RUNNER_TEMP/sitectl" deploy --site app'
+        run: '"$RUNNER_TEMP/sitectl" deploy --site apps'
 
       - name: Remove SSH key
         if: always()

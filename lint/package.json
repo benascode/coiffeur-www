@@ -1,13 +1,13 @@
 {
   "name": "coiffeur-www-lint",
   "private": true,
-  "description": "Lint tooling for the coiffeur website in ../app (not deployed).",
+  "description": "Lint tooling for the coiffeur website in ../apps (not deployed).",
   "type": "module",
   "scripts": {
     "lint": "npm run lint:html && npm run lint:css && npm run lint:js",
-    "lint:html": "htmlhint \"../app/index.html\" \"../app/pages/*.html\"",
-    "lint:css": "stylelint --config .stylelintrc.json \"../app/css/*.css\"",
-    "lint:js": "cd .. && lint/node_modules/.bin/eslint --config lint/eslint.config.js app/js"
+    "lint:html": "htmlhint \"../apps/index.html\" \"../apps/pages/*.html\"",
+    "lint:css": "stylelint --config .stylelintrc.json \"../apps/css/*.css\"",
+    "lint:js": "cd .. && lint/node_modules/.bin/eslint --config lint/eslint.config.js apps/js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
