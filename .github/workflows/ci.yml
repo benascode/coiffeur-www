@@ -68,7 +68,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go/go.mod
-          cache-dependency-path: go/go.mod
+          cache-dependency-path: go/go.sum
       - name: go mod tidy
         run: go -C go mod tidy -diff
       - name: golangci-lint
@@ -86,19 +86,55 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go/go.mod
-          cache-dependency-path: go/go.mod
+          cache-dependency-path: go/go.sum
       - name: go vet
         run: go -C go vet ./...
       - name: go test
         run: go -C go test -race ./...
 
-  # Publishes apps/ to Hostpoint after every check passed, only for a push
+  # Builds the published site (dist/) and measures it with Lighthouse:
+  # accessibility, best practices and SEO must stay at 95 or more,
+  # performance below 90 only warns (runner timing varies).
+  lighthouse:
+    name: lighthouse
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          cache: npm
+          cache-dependency-path: lint/package-lock.json
+      - name: Build site
+        run: go -C go run ./cmd/sitectl build --site ../apps --out ../dist
+      - run: npm ci --no-audit --no-fund
+        working-directory: lint
+      - name: Lighthouse
+        working-directory: lint
+        run: npm run lighthouse
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse
+          path: lighthouse/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Publishes the built site to Hostpoint after every check passed, only for a push
   # to main or a manual run on main. Pull requests never reach this job,
   # and the hostpoint environment (which holds all secrets) accepts the
   # branch main only. No workflow_run / pull_request_target triggers.
   deploy:
     name: deploy
-    needs: [lint, php, go-lint, go-test]
+    needs: [lint, php, go-lint, go-test, lighthouse]
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
@@ -119,7 +155,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go/go.mod
-          cache-dependency-path: go/go.mod
+          cache-dependency-path: go/go.sum
 
       - name: Build sitectl
         run: go -C go build -trimpath -o "$RUNNER_TEMP/sitectl" ./cmd/sitectl
@@ -134,9 +170,12 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
+      - name: Build site
+        run: '"$RUNNER_TEMP/sitectl" build --site apps --out dist'
+
       # sitectl validates all settings, writes the contact form configuration
       # outside the web root (password via stdin, never on a command line)
-      # and then mirrors apps/ to the web root with rsync.
+      # and then mirrors dist/ to the web root with rsync.
       - name: Deploy
         env:
           SSH_HOST: ${{ vars.SSH_HOST || secrets.SSH_HOST }}
@@ -149,7 +188,7 @@ jobs:
           CONTACT_FROM: ${{ vars.CONTACT_FROM || secrets.CONTACT_FROM }}
           CONTACT_TO: ${{ vars.CONTACT_TO || secrets.CONTACT_TO }}
           CONTACT_RATE_LIMIT: ${{ vars.CONTACT_RATE_LIMIT || secrets.CONTACT_RATE_LIMIT }}
-        run: '"$RUNNER_TEMP/sitectl" deploy --site apps'
+        run: '"$RUNNER_TEMP/sitectl" deploy --site dist'
 
       - name: Remove SSH key
         if: always()

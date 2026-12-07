@@ -3,6 +3,7 @@
 # same tool versions and variable names.
 stages:
   - validate
+  - build
   - deploy
 
 .on_push_or_mr:
@@ -51,6 +52,37 @@ go-test:
     - go -C go test -race ./...
 
 # ----------------------------------------------------------------------
+# STAGE: BUILD - the published site (dist/), measured with Lighthouse
+# ----------------------------------------------------------------------
+build:
+  stage: build
+  extends: .on_push_or_mr
+  image: golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+  script:
+    - go -C go run ./cmd/sitectl build --site ../apps --out ../dist
+  artifacts:
+    paths: [dist/]
+    expire_in: 1 day
+
+lighthouse:
+  stage: build
+  extends: .on_push_or_mr
+  needs: [build]
+  image: node:26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+  variables:
+    CHROME_PATH: /usr/bin/chromium
+  before_script:
+    - apk add --no-cache chromium
+    - cd lint
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run lighthouse
+  artifacts:
+    when: always
+    paths: [lighthouse/]
+    expire_in: 14 days
+
+# ----------------------------------------------------------------------
 # STAGE: DEPLOY (Hostpoint)
 # Variables: SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS, SSH_HOST, SSH_USER, REMOTE_TARGET,
 # SMTP_USER, SMTP_PASSWORD, CONTACT_FROM, CONTACT_TO
@@ -60,6 +92,8 @@ deploy:
   stage: deploy
   image: golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
   resource_group: hostpoint
+  # Builds dist/ itself; do not fetch the (possibly expired) build artifact.
+  dependencies: []
   environment:
     name: hostpoint
     url: $SITE_URL
@@ -78,7 +112,8 @@ deploy:
     - if [ -f "$SSH_KNOWN_HOSTS" ]; then cat "$SSH_KNOWN_HOSTS"; else printf '%s\n' "$SSH_KNOWN_HOSTS"; fi > ~/.ssh/known_hosts
   script:
     # Validates all settings, writes the contact form configuration outside
-    # the web root, then mirrors apps/ to the web root.
-    - sitectl deploy --site apps
+    # the web root, then mirrors the built site to the web root.
+    - sitectl build --site apps --out dist
+    - sitectl deploy --site dist
   after_script:
     - rm -f ~/.ssh/deploy_key

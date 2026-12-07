@@ -7,11 +7,17 @@
 :root {
   --royal-blue:   #0a192f;
   --ocean-blue:   #112240;
-  --gold:         #b8975a;
+
+  /* Gold meets WCAG AA (4.5:1) in both roles: --gold-dark as text on light
+     backgrounds and behind white text, --gold-bright as text on the dark
+     blue. --gold is the one for the current background (see below). */
+  --gold-dark:    #86672f;
+  --gold-bright:  #b8975a;
+  --gold:         var(--gold-dark);
   --gold-light:   #d4b07a;
   --pure-white:   #fff;
   --soft-white:   #f8f9fa;
-  --text-muted:   rgb(10 25 47 / 55%);
+  --text-muted:   rgb(10 25 47 / 70%);
   --border-light: rgb(10 25 47 / 8%);
   --font-serif: 'Cormorant Garamond', georgia, serif;
   --font-sans:  'Jost', system-ui, sans-serif;
@@ -85,7 +91,7 @@ address { font-style: normal; }
   top: -100%;
   left: 1rem;
   padding: 0.75rem 1.25rem;
-  background: var(--gold);
+  background: var(--gold-dark);
   color: var(--pure-white);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -102,7 +108,7 @@ address { font-style: normal; }
 }
 :focus:not(:focus-visible) { outline: none; }
 
-::selection { background: var(--gold); color: var(--pure-white); }
+::selection { background: var(--gold-dark); color: var(--pure-white); }
 
 /* ── Toast Notification ─────────────────────────────────────── */
 .toast {
@@ -183,6 +189,11 @@ address { font-style: normal; }
 .nav-links a:hover,
 .nav-links a:focus-visible { color: var(--gold) !important; border-color: var(--gold); }
 
+/* Dark backgrounds use the bright gold (the white form inside the booking
+   section switches back). */
+.hero, .section-booking, .section-contact, footer, .team-badge, .toast--success,
+#main-nav:not(.scrolled) { --gold: var(--gold-bright); }
+
 /* Language switcher */
 .lang-switcher {
   display: flex;
@@ -202,6 +213,7 @@ address { font-style: normal; }
   transition: 0.25s;
   border-radius: 2px;
   letter-spacing: 0.05em;
+  text-decoration: none;
 
   /* FIX: ensure tap target is large enough on touch devices */
   min-width: 36px;
@@ -213,7 +225,7 @@ address { font-style: normal; }
 #main-nav.scrolled .lang-btn { border-color: var(--border-light); color: var(--text-muted); }
 
 .lang-btn:hover,
-.lang-btn.active { background: var(--gold); color: var(--pure-white); border-color: var(--gold); }
+.lang-btn.active { background: var(--gold-dark); color: var(--pure-white); border-color: var(--gold-dark); }
 
 .nav-cta {
   border: 1px solid var(--gold);
@@ -226,7 +238,7 @@ address { font-style: normal; }
   transition: background 0.25s, color 0.25s;
   flex-shrink: 0;
 }
-.nav-cta:hover { background: var(--gold); color: var(--pure-white); }
+.nav-cta:hover { background: var(--gold-dark); color: var(--pure-white); border-color: var(--gold-dark); }
 
 /* ── Hamburger button – hidden on desktop, shown on mobile ── */
 .nav-hamburger {
@@ -260,14 +272,14 @@ address { font-style: normal; }
 
 /* ── Buttons ─────────────────────────────────────────────────── */
 .btn-primary {
-  background: var(--gold);
+  background: var(--gold-dark);
   color: var(--pure-white);
   padding: 1.1rem 2.5rem;
   text-transform: uppercase;
   font-size: var(--text-xs);
   letter-spacing: 0.15em;
   display: inline-block;
-  border: 2px solid var(--gold);
+  border: 2px solid var(--gold-dark);
   cursor: pointer;
   transition: background 0.3s, color 0.3s, transform 0.2s;
   font-family: var(--font-sans);
@@ -303,7 +315,7 @@ address { font-style: normal; }
   transition: background 0.3s, color 0.3s;
   font-family: var(--font-sans);
 }
-.btn-outline:hover { background: var(--gold); color: var(--pure-white); }
+.btn-outline:hover { background: var(--gold-dark); color: var(--pure-white); }
 
 /* ── Hero ────────────────────────────────────────────────────── */
 .hero {
@@ -594,6 +606,8 @@ address { font-style: normal; }
 .booking-sub { color: rgb(255 255 255 / 70%); margin-bottom: var(--space-lg); font-size: var(--text-lg); font-weight: 300; }
 
 .booking-form {
+  --gold: var(--gold-dark);
+
   background: var(--pure-white);
   padding: clamp(2rem, 5vw, 4rem);
   box-shadow: 0 30px 60px rgb(0 0 0 / 30%);
@@ -658,7 +672,7 @@ address { font-style: normal; }
 }
 
 .btn-book {
-  background: var(--gold);
+  background: var(--gold-dark);
   color: var(--pure-white);
   border: none;
   padding: 1.25rem 3rem;
@@ -767,7 +781,7 @@ footer {
 }
 .social-link:hover { background: var(--gold); color: var(--royal-blue); border-color: var(--gold); }
 
-.footer-col h4 {
+.footer-col h3 {
   font-size: var(--text-xs);
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -799,9 +813,9 @@ footer {
   margin-left: auto;
   margin-right: auto;
 }
-.footer-copy { font-size: var(--text-xs); color: rgb(255 255 255 / 35%); letter-spacing: 0.05em; }
+.footer-copy { font-size: var(--text-xs); color: rgb(255 255 255 / 62%); letter-spacing: 0.05em; }
 .footer-legal { display: flex; gap: 1.75rem; }
-.footer-legal a { font-size: var(--text-xs); color: rgb(255 255 255 / 30%); }
+.footer-legal a { font-size: var(--text-xs); color: rgb(255 255 255 / 62%); }
 .footer-legal a:hover { color: var(--gold); }
 
 /* ── Reveal Animation ────────────────────────────────────────── */
@@ -914,6 +928,9 @@ footer {
 
 /* Mobile */
 @media (max-width: 768px) {
+  /* The open mobile menu is dark blue. */
+  #main-nav .nav-links { --gold: var(--gold-bright); }
+
   .form-grid { grid-template-columns: 1fr; }
   .form-group.full { grid-column: span 1; }
   .brands-container { gap: 2rem 3rem; }

@@ -1,5 +1,6 @@
 // Command sitectl deploys the coiffeur website to Hostpoint.
 //
+//	sitectl build [flags]         build the published site (dist/) from the source (apps/)
 //	sitectl check                 validate the deploy settings (no network)
 //	sitectl deploy [flags]        write the contact form configuration, then rsync the site
 //	sitectl version
@@ -20,6 +21,7 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/benascode/coiffeur-www/go/internal/build"
 	"github.com/benascode/coiffeur-www/go/internal/deploy"
 )
 
@@ -29,6 +31,7 @@ var version = "dev"
 const usage = `Usage: sitectl <command> [flags]
 
 Commands:
+  build     build the published site from the source (--site apps --out dist)
   check     validate the deploy settings from the environment (no network)
   deploy    write the contact form configuration and sync the site
   version   print the version
@@ -71,6 +74,8 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout,
 		}
 		fmt.Fprintf(stdout, "Settings OK. Target: %s\n", cfg.Target.Dir)
 		return nil
+	case "build":
+		return runBuild(args[1:], stdout, stderr)
 	case "deploy":
 		return runDeploy(ctx, args[1:], getenv, stdout, stderr, runner)
 	default:
@@ -82,7 +87,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout,
 func runDeploy(ctx context.Context, args []string, getenv func(string) string, stdout, stderr io.Writer, runner deploy.Runner) error {
 	fs := flag.NewFlagSet("deploy", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	site := fs.String("site", "apps", "local site directory")
+	site := fs.String("site", "dist", "built site directory (sitectl build)")
 	key := fs.String("key", defaultKey(getenv), "SSH private key")
 	dryRun := fs.Bool("dry-run", false, "show what rsync would change; do not upload the contact configuration")
 	if err := fs.Parse(args); err != nil {
@@ -121,6 +126,24 @@ func runDeploy(ctx context.Context, args []string, getenv func(string) string, s
 		Err:     stderr,
 	}
 	return d.Deploy(ctx)
+}
+
+func runBuild(args []string, stdout, stderr io.Writer) error {
+	fs := flag.NewFlagSet("build", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	site := fs.String("site", "apps", "source site directory")
+	out := fs.String("out", "dist", "output directory (replaced)")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() > 0 {
+		return fmt.Errorf("unexpected arguments: %s", strings.Join(fs.Args(), " "))
+	}
+	if err := build.Build(*site, *out); err != nil {
+		return fmt.Errorf("build: %w", err)
+	}
+	fmt.Fprintf(stdout, "Built %s from %s.\n", *out, *site)
+	return nil
 }
 
 func defaultKey(getenv func(string) string) string {

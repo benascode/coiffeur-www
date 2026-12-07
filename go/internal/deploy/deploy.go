@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -35,11 +36,13 @@ var (
 )
 
 // forbidden must never be published: the contact configuration holds the
-// SMTP password and belongs outside the web root.
-var forbidden = []string{"private", ContactConfigFile}
+// SMTP password and belongs outside the web root. site.json and i18n/ only
+// exist in the source directory: finding them means the site was not built.
+var forbidden = []string{"private", ContactConfigFile, "site.json", "i18n"}
 
-// rsyncExcludes keep local clutter and secrets out of the web root.
-var rsyncExcludes = []string{".DS_Store", ".git*", "/private/", "/" + ContactConfigFile}
+// rsyncExcludes keep local clutter and secrets out of the web root, at
+// any depth.
+var rsyncExcludes = []string{".DS_Store", ".git*", "private/", "*-contact.json"}
 
 // RemoteRsync is the rsync binary on the Hostpoint servers (FreeBSD).
 const RemoteRsync = "/usr/local/bin/rsync"
@@ -50,7 +53,7 @@ type Runner func(ctx context.Context, name string, args []string, stdin io.Reade
 // Deployer publishes a site directory.
 type Deployer struct {
 	Config  Config
-	Site    string // local site directory, e.g. apps
+	Site    string // built site directory, e.g. dist
 	KeyFile string // SSH private key
 	DryRun  bool   // rsync --dry-run, no configuration upload
 	Run     Runner
@@ -116,7 +119,16 @@ func (d *Deployer) checkSite() error {
 			return fmt.Errorf("site directory %s contains %s, which must never be published", abs, f)
 		}
 	}
-	return nil
+	// Secrets must not hide in a subdirectory either.
+	return filepath.WalkDir(abs, func(p string, e fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if name := e.Name(); p != abs && (name == "private" || strings.HasSuffix(name, "-contact.json")) {
+			return fmt.Errorf("site directory %s contains %s, which must never be published", abs, p)
+		}
+		return nil
+	})
 }
 
 func (d *Deployer) remote() string {
@@ -138,9 +150,26 @@ func (d *Deployer) WriteContactConfig(ctx context.Context) error {
 }
 
 // Sync mirrors the site directory to the web root. Unchanged files keep
-// their timestamps on the server (--checksum, no -t).
+// their timestamps on the server (--checksum, no -t). It runs in two
+// passes so that visitors never get a page whose assets are missing: first
+// everything except the pages is uploaded (nothing deleted), then the pages
+// follow and files no longer in the site are deleted once the transfer is
+// complete (--delete-delay). A dry run shows the
+// second, complete pass only.
 func (d *Deployer) Sync(ctx context.Context) error {
-	args := []string{"-rlpvz", "--checksum", "--delete"}
+	if !d.DryRun {
+		if err := d.rsync(ctx, "--exclude", "*.html"); err != nil {
+			return fmt.Errorf("rsync (assets): %w", err)
+		}
+	}
+	if err := d.rsync(ctx, "--delete-delay"); err != nil {
+		return fmt.Errorf("rsync: %w", err)
+	}
+	return nil
+}
+
+func (d *Deployer) rsync(ctx context.Context, extra ...string) error {
+	args := append([]string{"-rlpvz", "--checksum"}, extra...)
 	for _, e := range rsyncExcludes {
 		args = append(args, "--exclude", e)
 	}
@@ -153,8 +182,5 @@ func (d *Deployer) Sync(ctx context.Context) error {
 		args = append(args, "--dry-run")
 	}
 	args = append(args, strings.TrimSuffix(d.Site, "/")+"/", d.remote()+":"+d.Config.Target.Dir)
-	if err := d.Run(ctx, "rsync", args, nil, d.Out, d.Err); err != nil {
-		return fmt.Errorf("rsync: %w", err)
-	}
-	return nil
+	return d.Run(ctx, "rsync", args, nil, d.Out, d.Err)
 }

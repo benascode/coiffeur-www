@@ -6,6 +6,11 @@
 # Lint tooling (lint/)
 node_modules/
 
+# Built site and Lighthouse reports (sitectl build, npm run lighthouse)
+/dist/
+/lighthouse/
+.lighthouseci/
+
 # Go build output
 /go/sitectl
 /go/dist/

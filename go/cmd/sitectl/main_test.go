@@ -88,7 +88,7 @@ func TestDeployUsesDefaultKeyAndSite(t *testing.T) {
 	if err := run(context.Background(), []string{"deploy", "--site", site}, testEnv(home), &out, io.Discard, runner); err != nil {
 		t.Fatalf("deploy: %v", err)
 	}
-	if strings.Join(names, ",") != "ssh,rsync" {
+	if strings.Join(names, ",") != "ssh,rsync,rsync" {
 		t.Errorf("commands = %v", names)
 	}
 }

@@ -64,46 +64,34 @@ function initNavigation() {
 
   // ── Mobile hamburger menu ──
   if (toggle && menu) {
+    // One place for classes, aria-expanded and the translated label.
+    const setMenu = (open) => {
+      menu.classList.toggle('open', open);
+      toggle.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', i18n?.t?.(open ? 'menu_close' : 'menu_open') ?? (open ? 'Menü schliessen' : 'Menü öffnen'));
+    };
+
     toggle.addEventListener('click', () => {
-      const expanded = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!expanded));
-      menu.classList.toggle('open', !expanded);
-      toggle.classList.toggle('open', !expanded);
-      // Update aria-label for screen readers
-      toggle.setAttribute(
-        'aria-label',
-        !expanded
-          ? (i18n?.t?.('menu_close') ?? 'Menü schliessen')
-          : (i18n?.t?.('menu_open') ?? 'Menü öffnen')
-      );
+      setMenu(toggle.getAttribute('aria-expanded') !== 'true');
     });
 
     // Close menu on Escape key
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && menu.classList.contains('open')) {
-        menu.classList.remove('open');
-        toggle.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
+        setMenu(false);
         toggle.focus();
       }
     });
 
     // Close menu when clicking outside
     document.addEventListener('click', (e) => {
-      if (menu.classList.contains('open') && !nav.contains(e.target)) {
-        menu.classList.remove('open');
-        toggle.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-      }
+      if (menu.classList.contains('open') && !nav.contains(e.target)) setMenu(false);
     });
 
     // Close menu when a link is clicked
     menu.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        menu.classList.remove('open');
-        toggle.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', () => setMenu(false));
     });
   }
 }

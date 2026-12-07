@@ -12,8 +12,9 @@
 # coiffeur-www
 
 Demo website of **SCHNITT & SEELE**, a fictional hair salon in Zurich:
-plain HTML, CSS and JavaScript without a build step, in German, English,
-French and Italian. Booking requests are sent by a small PHP script on the
+plain HTML, CSS and JavaScript without a framework, in German, English,
+French and Italian. A small Go build step turns the sources into one
+static page per language. Booking requests are sent by a small PHP script on the
 same webspace. Names, address and phone number are made up; the site says
 so in the footer and asks search engines not to index it.
 
@@ -31,40 +32,51 @@ so in the footer and asks search engines not to index it.
 
 ## Features
 
-- Four languages (DE default, EN, FR, IT): picked from the browser language
-  on the first visit, switchable in the navigation, remembered in
-  `localStorage`.
+- Four languages (DE default at `/`, EN `/en/`, FR `/fr/`, IT `/it/`), each
+  a complete static page with `hreflang` links, canonical URL, translated
+  title and description and a sitemap; all texts are in the HTML, so search
+  engines and link previews see every language. The language picked in the
+  navigation is remembered in `localStorage` and opened again on the next
+  visit to `/`. There is no automatic redirect by browser language (search
+  engines advise against it).
+- Build (`sitectl build`): bundles and minifies CSS and JavaScript per page
+  and names every asset after its content (`style.<hash>.css`), so
+  browsers cache assets for a year and still get every change at once.
+- Link previews (Open Graph, Twitter card) with a 1200×630 image; SVG
+  favicon.
 - Booking form (service, stylist, date, time, contact details) sent via
   `contact.php` and authenticated SMTP; spam protection without captcha or
   cookies (honeypot field, minimum fill time, rate limit per IP).
 - Self-hosted Cormorant Garamond and Jost fonts (no Google Fonts); images
   as WebP without metadata; hero video self-hosted (WebM and MP4).
 - Google Maps embed in the contact section (the only third-party content).
-- Security headers (CSP, HSTS, ...), `noindex` and caching rules in
-  `.htaccess`.
-- CI lints HTML, CSS, JavaScript, PHP and Go and runs the Go tests; every
-  green push to `main` is deployed by `sitectl` (Go) with `rsync`, after
-  approval.
+- Security headers (CSP, HSTS incl. subdomains, ...), `noindex` and
+  caching rules in `.htaccess`.
+- CI lints HTML, CSS, JavaScript, PHP and Go, runs the Go tests and
+  measures the built site with Lighthouse; every green push to `main` is
+  built and deployed by `sitectl` (Go) with `rsync`, after approval.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  dev[push to main] --> ci[CI: lint, php, go]
+  dev[push to main] --> ci[CI: lint, php, go, lighthouse]
   ci -->|green| approve{Approval}
-  approve --> deploy[Deploy: sitectl + rsync]
+  approve --> deploy[Deploy: sitectl build + rsync]
   deploy --> hp[(Hostpoint webspace)]
   visitor[Visitor] -->|HTTPS| hp
   hp -->|contact.php, SMTP over TLS| mail[(Mailbox)]
 ```
 
 1. A push or pull request runs the `CI` workflow (`lint`, `php`, `go-lint`,
-   `go-test`).
+   `go-test`, `lighthouse`). `lighthouse` builds the site and fails if
+   accessibility, best practices or SEO drop below 95; the reports are
+   kept as a workflow artifact.
 2. On a push to `main`, after all checks passed, the `deploy` job in `CI`
    waits for approval in the `hostpoint` environment, then builds
-   `sitectl` (Go, in `go/`), which checks all settings, writes the booking
-   form configuration on the server and mirrors `apps/` to the web root
-   with `rsync --delete`.
+   `sitectl` (Go, in `go/`), builds the site from `apps/` into `dist/`,
+   checks all settings, writes the booking form configuration on the
+   server and mirrors `dist/` to the web root with `rsync --delete`.
 3. The booking form posts to `contact.php`, which validates the input and
    sends a plain text e-mail with `Reply-To` set to the visitor's address.
 
@@ -126,7 +138,7 @@ the logs mask secrets; values stored as variables are shown in plain text.
 The `deploy` job in `CI` runs after all checks passed on a push to `main`
 and waits for approval; to deploy by hand, run `CI` on `main` (Actions →
 CI → Run workflow), the checks run first. `rsync --delete` makes the web
-root match `apps/`: anything uploaded there by other means is removed.
+root match `dist/`: anything uploaded there by other means is removed.
 
 ### GitLab CI (alternative)
 
@@ -141,9 +153,11 @@ should be of type *File* (multi-line values cannot be masked).
 
 | What | File |
 |---|---|
-| All texts in DE / EN / FR / IT | `apps/js/i18n.js` |
+| All texts in DE / EN / FR / IT | `apps/i18n/<lang>.json` (same keys in every file; the build stops on a missing or extra key) |
+| Domain, default language, `og:locale` per language | `apps/site.json` |
 | Colours, fonts, layout | `apps/css/style.css`, `apps/css/fonts.css` |
 | Imprint, privacy policy (German, sample texts) | `apps/pages/impressum.html`, `apps/pages/datenschutz.html` |
+| Link preview image | `apps/assets/img/og-image.jpg` - 1200×630 JPEG (most apps do not show WebP previews) |
 | Photos | `apps/assets/img/` - WebP without metadata; team 4:5 (640×800), philosophy 4:5 (800×1000), hero poster = first video frame (1280×720) |
 | Hero video | `apps/assets/video/hero.webm`, `hero.mp4` - 1280×720, 25 fps, no audio, about 2 MB each; paused for visitors who prefer reduced motion |
 | Services, stylists, time slots | `<select>` elements in `apps/index.html` **and** the lists `SERVICES`, `STYLISTS` (key and name for the e-mail), `TIMES` in `apps/contact.php` |
@@ -161,7 +175,8 @@ should be of type *File* (multi-line values cannot be masked).
   stored only as an HMAC hash, expired counters are deleted on the next
   request.
 - `.htaccess`: CSP without inline scripts (`style-src` still allows inline
-  styles, `frame-src` allows only Google Maps), HSTS, `nosniff`,
+  styles, `frame-src` allows only Google Maps), HSTS with
+  `includeSubDomains`, `nosniff`,
   `frame-ancestors 'none'`, `X-Robots-Tag: noindex`, no directory
   listings.
 - Only the owner can deploy: the deploy job runs for pushes to `main` and
@@ -188,23 +203,34 @@ php -l apps/contact.php
 # deploy tool (Go 1.27)
 go -C go test -race ./...
 go -C go run ./cmd/sitectl check      # validates the deploy settings from the environment
-go -C go run ./cmd/sitectl deploy --site ../appss --dry-run   # key: ~/.ssh/deploy_key or --key
+go -C go run ./cmd/sitectl build --site ../apps --out ../dist
+go -C go run ./cmd/sitectl deploy --site ../dist --dry-run   # key: ~/.ssh/deploy_key or --key
+
+# Lighthouse against dist/ (needs Chrome or Chromium; CHROME_PATH if not found)
+cd lint && npm run lighthouse && cd ..
 ```
 
-Open `apps/index.html` in a browser to preview; the booking form needs a
-PHP server and a configuration file.
+To preview, build and serve `dist/` with any static web server, e.g.
+`python3 -m http.server -d dist`; the booking form needs a PHP server and
+a configuration file.
+
+To add a language: add `apps/i18n/<lang>.json` with all keys, its
+`og:locale` in `apps/site.json` and a link `<a class="lang-btn"
+href="index.html" data-lang="<lang>">` in the language switcher of
+`apps/index.html`.
 
 | Path | Purpose |
 |---|---|
-| `apps/` | the website, deployed as is to the web root |
-| `apps/index.html`, `apps/pages/` | single-page site, imprint and privacy policy |
-| `apps/css/`, `apps/js/` | styles, translations and scripts |
+| `apps/` | sources of the website; `sitectl build` turns them into `dist/` (not committed), which is deployed |
+| `apps/index.html`, `apps/pages/` | single-page site (translated), imprint and privacy policy (German only) |
+| `apps/i18n/`, `apps/site.json` | translations and site settings, used by the build, not published |
+| `apps/css/`, `apps/js/` | styles and scripts (bundled per page by the build) |
 | `apps/assets/` | fonts (SIL OFL, `OFL-*.txt`) and images |
 | `apps/contact.php` | booking form handler |
 | `apps/.htaccess`, `apps/robots.txt` | Apache security headers, caching, `noindex` |
-| `go/` | `sitectl`: validates settings, writes the form configuration, runs rsync |
-| `lint/` | pinned linters (htmlhint, stylelint, eslint) and their configuration |
-| `.github/workflows/ci.yml` | `CI`: lint, php, go-lint, go-test, then deploy (main only, approval) |
+| `go/` | `sitectl`: builds the site, validates settings, writes the form configuration, runs rsync |
+| `lint/` | pinned linters (htmlhint, stylelint, eslint), Lighthouse CI and their configuration |
+| `.github/workflows/ci.yml` | `CI`: lint, php, go-lint, go-test, lighthouse, then deploy (main only, approval) |
 | `ci/gitlab-ci.yml` | same pipeline for GitLab |
 
 ## License

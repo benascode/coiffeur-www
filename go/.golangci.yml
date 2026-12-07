@@ -13,6 +13,7 @@ linters:
     gosec:
       excludes:
         - G204 # running ssh and rsync with argument lists is the purpose of this tool
+        - G304 # reading the files of the site directory given on the command line is the purpose of the build
   exclusions:
     presets:
       - std-error-handling
