@@ -5,8 +5,8 @@
 <p align="center">
   <a href="https://github.com/benascode/coiffeur-www/actions/workflows/ci.yml"><img src="https://github.com/benascode/coiffeur-www/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/php-8.3-777bb4" alt="PHP 8.3">
-  <img src="https://img.shields.io/badge/go-1.27-00add8" alt="Go 1.27">
+  <img src="https://img.shields.io/badge/php-8.3-777BB4?logo=php&logoColor=white" alt="PHP 8.3">
+  <img src="https://img.shields.io/badge/go-1.27-00ADD8?logo=go&logoColor=white" alt="Go 1.27">
 </p>
 
 # coiffeur-www
