@@ -5,8 +5,19 @@
 <p align="center">
   <a href="https://github.com/benascode/coiffeur-www/actions/workflows/ci.yml"><img src="https://github.com/benascode/coiffeur-www/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/php-8.3-777BB4?logo=php&logoColor=white" alt="PHP 8.3">
-  <img src="https://img.shields.io/badge/go-1.27-00ADD8?logo=go&logoColor=white" alt="Go 1.27">
+  <a href="https://go.dev/"><img src="https://img.shields.io/badge/go-1.27.4-00ADD8?logo=go&logoColor=white" alt="Go 1.27.4"></a>
+  <a href="https://www.php.net/"><img src="https://img.shields.io/badge/php-8.3-777BB4?logo=php&logoColor=white" alt="PHP 8.3"></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node.js-26.14.0-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 26.14.0 (lint only)"></a>
+</p>
+
+<p align="center">
+  <a href="https://html.spec.whatwg.org/"><img src="https://img.shields.io/badge/html-5-E34F26?logo=html5&logoColor=white" alt="HTML5"></a>
+  <a href="https://developer.mozilla.org/en-US/docs/Web/CSS"><img src="https://img.shields.io/badge/css-no%20framework-663399?logo=css&logoColor=white" alt="CSS"></a>
+  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript"><img src="https://img.shields.io/badge/javascript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript"></a>
+  <a href="https://eslint.org/"><img src="https://img.shields.io/badge/eslint-lint-4B32C3?logo=eslint&logoColor=white" alt="ESLint"></a>
+  <a href="https://github.com/GoogleChrome/lighthouse-ci"><img src="https://img.shields.io/badge/lighthouse%20CI-budgets-F44B21?logo=lighthouse&logoColor=white" alt="Lighthouse CI"></a>
+  <a href="https://github.com/features/actions"><img src="https://img.shields.io/badge/github%20actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions"></a>
+  <a href="https://docs.gitlab.com/ci/"><img src="https://img.shields.io/badge/gitlab%20ci-fallback-FC6D26?logo=gitlab&logoColor=white" alt="GitLab CI"></a>
 </p>
 
 # coiffeur-www
